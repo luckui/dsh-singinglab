@@ -30,10 +30,34 @@ export const CSS = `
 .sl-pane { position: absolute; inset: 0; transition: transform .8s var(--ease), opacity .6s var(--ease); }
 .sl-view-library .sl-pane-now { transform: scale(1.03); opacity: 0; pointer-events: none; }
 .sl-view-now .sl-pane-lib { transform: scale(.98); opacity: 0; pointer-events: none; }
+.sl-pane[aria-hidden="true"] * { pointer-events: none !important; }
 
 /* ── 正在播放：场景 ── */
 .sl-now { position: absolute; inset: 0; overflow: hidden; }
 .sl-scene { position: absolute; inset: 0; overflow: hidden; background: #cfe4fa; }
+.sl-custom { position: absolute; inset: 0; background: #070a12; }
+.sl-custom > :is(video, img, iframe) { width: 100%; height: 100%; border: 0; display: block; }
+.sl-custom .sl-custom-text { left: 6%; width: min(88%, 510px); height: 46%; top: 10%; text-shadow: 0 2px 10px #000c; }
+.sl-now.is-idle:has(iframe) .sl-back, .sl-now.is-idle:has(iframe) .sl-card { opacity: 1; pointer-events: auto; transform: none; cursor: auto; }
+.sl-root .sl-display-dialog { color: var(--ink); background: #f5f9ff; font-size: 14px; width: min(430px, calc(100% - 24px));
+  padding: 16px 22px 22px; border: 0; line-height: 1.6; margin: auto; }
+.sl-root.sl-theme-night .sl-display-dialog { background: #131f40; color-scheme: dark; }
+.sl-display-dialog::backdrop { background: #08142c80; backdrop-filter: blur(6px); }
+.sl-display-dialog .sl-display-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.sl-display-dialog .sl-display-row:not(:first-child) { border-top: 1px solid #87a4c630; margin-top: 8px; padding-top: 8px; }
+.sl-display-dialog .sl-seg { margin: 16px 0; }
+.sl-display-dialog .sl-seg button { flex: 1; padding-inline: 3px; height: 36px; }
+.sl-display-dialog .sl-modal-sub { overflow-wrap: anywhere; margin: 6px 0; }
+.sl-display-dialog input, .sl-display-dialog select { font: inherit; padding: 6px 10px; background: #83a8e51a; color: inherit; border: 1px solid #83a8e53d; border-radius: 10px; }
+.sl-display-dialog input[type=text] { width: 100%; }
+.sl-display-dialog input[type=checkbox] { accent-color: var(--sky); width: 18px; height: 18px; }
+.sl-display-dialog option { background: Canvas; color: CanvasText; }
+.sl-display-dialog button:disabled { opacity: .5; cursor: default; }
+.sl-display-dialog .sl-pick-media { display: flex; align-items: center; justify-content: center; gap: 10px; overflow-wrap: anywhere; font-weight: 650;
+  min-height: 78px; width: 100%; border: 1px dashed #87aee88a; background: #679cf611; border-radius: 16px; padding: 12px; }
+.sl-display-dialog .sl-pick-media:hover { background: #679cf625; }
+.sl-display-dialog [role=alert] { color: #e85c63; }
+.sl-display-dialog .sl-modal-actions { flex-wrap: wrap; }
 .sl-scene-world { position: absolute; inset: 0; transform-origin: 45% 55%; will-change: transform; }
 .sl-scene-img { position: absolute; max-width: none; user-select: none; -webkit-user-drag: none; }
 
@@ -108,12 +132,35 @@ export const CSS = `
   background: var(--glass); backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
   box-shadow: 0 24px 60px -24px rgba(26, 72, 150, .5), inset 0 0 0 1px rgba(255,255,255,.75);
   transition: opacity .9s var(--ease), transform .9s var(--ease); }
-.sl-card-right { right: 3%; }
+.sl-card-right { right: clamp(146px, 15.5cqw, 166px); }
 .sl-card-left { left: 3%; }
 .sl-now.is-idle .sl-card { opacity: 0; transform: translateY(12px); pointer-events: none; }
 .sl-now.is-idle .sl-back { opacity: 0; pointer-events: none; }
 .sl-now.is-idle { cursor: none; }
-.sl-card-head { display: flex; align-items: center; gap: 14px; }
+.sl-card { padding-top: 10px; max-height: calc(100% - 74px); overflow: auto; scrollbar-width: thin; }
+.sl-card-head, .sl-card-actions { display: flex; align-items: center; gap: 14px; user-select: none; touch-action: none; cursor: grab; }
+.sl-card-head img { -webkit-user-drag: none; }
+.sl-card-head:active, .sl-card-actions:active { cursor: grabbing; }
+.sl-card-actions { gap: 2px; margin: 0 -5px 9px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.sl-card-actions > svg { flex: none; color: var(--ink-3); margin-right: 5px; }
+.sl-card-actions button { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; height: 29px; padding: 0 9px; }
+.sl-card-actions button:last-child { margin-left: auto; }
+.sl-card-actions button:hover { background: #6597d72b; color: var(--ink); }
+.sl-card-actions button:disabled { opacity: .5; }
+.sl-back.sl-expand { left: auto; right: 18px; display: flex; gap: 6px; justify-content: center; border-radius: 40px; width: 78px; font-weight: 650; font-size: 13px; }
+.sl-now.is-idle .sl-expand, .sl-now.is-idle .sl-back:focus-visible { opacity: .56; pointer-events: auto; cursor: pointer; }
+.sl-now.is-idle .sl-card:has(:focus-visible) { opacity: 1; transform: none; pointer-events: auto; }
+/* 正在播放时右下角常驻的暂停键：卡片静置淡出、壁纸露出来以后也找得到 */
+.sl-quickpause { position: absolute; right: 18px; bottom: 18px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--ink); cursor: pointer; background: rgba(255,255,255,.62); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 10px 26px -14px rgba(20,60,140,.7), inset 0 0 0 1px rgba(255,255,255,.8);
+  opacity: .72; transition: opacity .35s var(--ease), background .2s, transform .2s var(--ease); }
+.sl-quickpause:hover { opacity: 1; background: rgba(255,255,255,.85); }
+.sl-quickpause:active { transform: scale(.92); }
+/* 鼠标已经在卡片上时卡片自己有暂停键，角落这颗就让开 */
+.sl-now:has(.sl-card:hover) .sl-quickpause { opacity: 0; pointer-events: none; }
+.sl-theme-night .sl-quickpause { background: rgba(16,24,54,.62); box-shadow: 0 10px 26px -14px rgba(0,0,0,.8), inset 0 0 0 1px rgba(160,200,255,.18); }
+.sl-theme-night .sl-quickpause:hover { background: rgba(26,38,76,.8); }
 .sl-card-meta { min-width: 0; flex: 1; }
 .sl-title { font-size: 17px; font-weight: 750; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-artist { margin-top: 2px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -134,15 +181,21 @@ export const CSS = `
   background: conic-gradient(from 200deg, rgba(255,255,255,0), rgba(255,255,255,.16) 25deg, rgba(255,255,255,0) 60deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.1) 210deg, rgba(255,255,255,0) 240deg); }
 
 .sl-progress { margin-top: 12px; }
-.sl-bar { height: 16px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
-.sl-bar-track { position: relative; width: 100%; height: 5px; border-radius: 99px; background: rgba(30,52,102,.13); overflow: hidden; transition: height .2s var(--ease); }
-.sl-bar:hover .sl-bar-track, .sl-bar.is-drag .sl-bar-track { height: 8px; }
-.sl-bar-fill { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); border-radius: 99px;
-  background: linear-gradient(90deg, var(--sky), var(--sky-2)); }
+.sl-bar { display: block; width: 100%; height: 20px; cursor: pointer; touch-action: none; margin: 0; padding: 0;
+  appearance: none; background: transparent; border: 0; accent-color: var(--sky); --rail: rgba(30,52,102,.15); }
+.sl-theme-night .sl-bar { --rail: rgba(200,220,255,.23); }
+.sl-bar::-webkit-slider-runnable-track { height: 5px; border-radius: 99px;
+  background: linear-gradient(90deg,var(--sky),var(--sky-2) var(--progress,0%),var(--rail) var(--progress,0%)); }
+.sl-bar::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; border-radius: 50%; margin-top: -4px; background: #fff;
+  box-shadow: 0 1px 6px #1337744d, 0 0 0 1px #1f5ad626; transition: transform .15s; }
+.sl-bar:active::-webkit-slider-thumb { transform: scale(1.32); }
 .sl-times { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 .sl-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
-.sl-ctl { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
+.sl-tools { gap: 6px; padding-top: 6px; margin-top: 8px; border-top: 1px solid rgba(110,150,205,.23); }
+.sl-tools .sl-volume { flex: 1; min-width: 0; padding: 0 8px; }
+.sl-tools .sl-volume input { flex: 1; min-width: 28px; max-width: 140px; }
+.sl-ctl { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
   transition: transform .2s var(--ease), background .2s, color .2s; position: relative; }
 .sl-ctl:hover { background: rgba(30,52,102,.07); }
 .sl-ctl:active { transform: scale(.92); }
@@ -216,13 +269,13 @@ export const CSS = `
 .sl-job-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sl-job.is-failed .sl-job-sub { color: #b4233a; }
 .sl-job-bar { height: 4px; margin-top: 5px; border-radius: 99px; background: rgba(30,52,102,.12); overflow: hidden; }
-.sl-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 7; display: flex; align-items: center; gap: 10px;
+.sl-toast { position: absolute; left: 50%; top: var(--dsh-frame-overlay-top, 18px); transform: translateX(-50%); z-index: 7; pointer-events: auto; display: flex; align-items: center; gap: 10px;
   padding: 10px 12px 10px 16px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #fff; max-width: min(620px, calc(100% - 32px));
   background: linear-gradient(145deg, rgba(74,155,255,.95), rgba(47,99,201,.95)); box-shadow: 0 18px 40px -16px rgba(30,80,180,.8);
   animation: sl-toast-in .5s var(--ease); }
 .sl-toast span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sl-toast-btn { flex: none; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.9) !important; color: #2f63c9 !important; font-size: 13px; font-weight: 700; }
-@keyframes sl-toast-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes sl-toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .sl-bili-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4px 0 16px; padding: 12px 12px 12px 18px;
   border-radius: 20px; background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8); font-size: 14px; color: var(--ink-2); }
 .sl-bili { margin: 0 0 26px; padding: 16px 18px 20px; border-radius: 24px; background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.8); }
@@ -283,6 +336,8 @@ export const CSS = `
 .sl-dot.is-voice { background: #f0a040; }
 .sl-big { width: 100%; justify-content: center; height: 48px; font-size: 15px; margin-top: 12px; }
 .sl-studio-err { margin-top: 8px; font-size: 12.5px; color: #b4233a; }
+.sl-focus { display: flex; gap: 6px; align-items: center; margin-top: 14px; font-size: 14px; cursor: pointer; }
+.sl-focus input { accent-color: var(--sky); }
 .sl-studio-hint { margin-top: 10px; font-size: 12.5px; color: #9a5b00; background: rgba(255,226,170,.5); padding: 8px 10px; border-radius: 10px; }
 .sl-steps { margin-top: 12px; display: grid; gap: 6px; }
 .sl-step { position: relative; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
@@ -328,6 +383,11 @@ export const CSS = `
 
 /* 搜索的两页：她会唱的 / B 站上的 */
 .sl-tabs { display: flex; gap: 6px; margin: 2px 0 16px; }
+.sl-tabs button:first-child { flex: none; }
+.sl-tabs button:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-bili-bar span, .sl-bili-head .sl-lib-title { overflow-wrap: anywhere; }
+.sl-bili-bar .sl-btn { flex: none; }
+.sl-modal-card { max-height: calc(100% - 24px); overflow-y: auto; }
 .sl-tabs button { height: 36px; padding: 0 16px; border-radius: 99px; font-size: 14px; font-weight: 650; color: var(--ink-2);
   background: rgba(255,255,255,.5); box-shadow: inset 0 0 0 1px rgba(30,52,102,.08); }
 .sl-tabs button.is-on { background: var(--ink); color: #fff; box-shadow: none; }
@@ -411,12 +471,115 @@ export const CSS = `
 .sl-play-sm svg { width: 20px; height: 20px; }
 
 @container (max-width: 760px) {
-  .sl-card { left: 16px; right: 16px; width: auto; bottom: 16px; }
-  .sl-volume { display: none; }
+  .sl-card { left: 16px; right: auto; width: min(340px, calc(100% - 32px)); bottom: 16px; }
+  /* 窄窗口里卡片会占到右下角，卡片在的时候让位；卡片淡出 / 收起后这颗暂停键还在 */
+  .sl-now:has(.sl-card):not(.is-idle) .sl-quickpause { opacity: 0; pointer-events: none; }
+  .sl-now:has(.sl-card) .sl-scene .sl-glass { top: 58px !important; height: clamp(130px, calc(100% - 376px), 44%) !important; }
+  .sl-glass .sl-nolyrics-title { font-size: clamp(17px, 6.8cqw, 26px); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .sl-lib-tools { max-width: 100%; }
+  .sl-lib-tools .sl-search { order: -1; width: 100%; }
+}
+@container (max-width: 510px) {
+  .sl-hero { height: 206px; }
+  .sl-hero-kicker, .sl-hero-actions .sl-btn + .sl-btn { display: none; }
+  .sl-hero-sub { font-size: 12px; }
+  .sl-hero-title { font-size: 19px; }
+  .sl-hero-actions { margin-top: 12px; }
+  .sl-lib-head { gap: 8px; padding-block: 10px; }
+  .sl-lib-head > .sl-lib-title { display: none; }
+  .sl-lib-tools { width: 100%; gap: 6px; justify-content: space-between; }
+  .sl-studio-btn { padding-inline: 12px; }
+  .sl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+  .sl-bili { padding-inline: 10px; }
+  .sl-hit-btn { font-size: 12px; padding-inline: 8px; gap: 3px; }
+  .sl-now:has(.sl-card) .sl-scene .sl-glass { height: clamp(130px, calc(100% - 510px), 44%) !important; }
+  .sl-card { bottom: clamp(10px, calc(100% - 530px), 146px); }
+}
+@container (max-width: 360px) {
+  .sl-card { padding-inline: 10px; }
+  .sl-mini { gap: 6px; padding-inline: 10px; }
+  .sl-mini-cover { display: none; }
+  .sl-seg button { padding-inline: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sl-tt-disc, .sl-minidisc-spin, .sl-beam-rays { animation: none; }
+  .sl-tt-disc, .sl-minidisc-spin, .sl-beam-rays, .sl-dock, .sl-dock-mini, .sl-dock-mini-dot { animation: none; }
   .sl-line { transition-duration: 0s !important; }
+}
+
+/* ── 全局迷你播放条：不在「唱歌」页面（比如在对话里等学歌、学完自动放）时也能暂停 ──
+   它挂在 DSH 的 shell.overlay 上，不在 .sl-root 里，所以变量和按钮重置都自己带。
+   颜色优先跟 DSH 主题走，取不到时退回播放器的蓝白。
+   默认在右下角但要抬到输入框上方（bottom: 150px），不压底下的模式 / 模型控件；
+   按住六点把手可以拖，点 ∨ 收成小圆片；位置和收起状态存在 localStorage 里。 */
+.sl-dock, .sl-dock-mini {
+  --d-ink: var(--dsw-alias-label-primary, #1e3466);
+  --d-ink-2: var(--dsw-alias-label-secondary, rgba(30, 52, 102, .62));
+  --d-line: var(--dsw-alias-border-l1, rgba(30, 52, 102, .14));
+  --d-bg: var(--dsw-alias-bg-overlay, rgba(255, 255, 255, .86));
+  --d-sky: var(--dsw-alias-brand-primary, #3d8bff);
+  position: fixed; right: 18px; bottom: 150px; z-index: 30; pointer-events: auto;
+  color: var(--d-ink); background: var(--d-bg);
+  backdrop-filter: blur(22px) saturate(1.5); -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 18px 44px -18px rgba(20, 60, 140, .55), inset 0 0 0 1px var(--d-line);
+  -webkit-user-select: none; user-select: none;
+  corner-shape: round;
+  animation: sl-dock-in .35s cubic-bezier(.22, 1, .36, 1);
+}
+.sl-dock.is-pos, .sl-dock-mini.is-pos { right: auto; bottom: auto; }
+.sl-dock {
+  display: flex; align-items: center; gap: 6px;
+  width: min(372px, calc(100vw - 24px)); padding: 9px 10px 12px;
+  border-radius: 20px;
+  font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+}
+.sl-dock, .sl-dock * { box-sizing: border-box; }
+.sl-dock button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.sl-dock button:focus-visible, .sl-dock-mini:focus-visible { outline: 2px solid var(--d-sky); outline-offset: 2px; }
+@keyframes sl-dock-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.sl-dock-grip { flex: none; width: 16px; height: 34px; display: grid; place-items: center; border-radius: 8px; color: var(--d-ink-2);
+  cursor: grab; touch-action: none; }
+.sl-dock-grip:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: var(--d-ink); }
+.sl-dock-grip:active { cursor: grabbing; }
+.sl-dock-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left; padding: 0 2px; border-radius: 12px; }
+.sl-dock-main:hover .sl-dock-title { color: var(--d-sky); }
+.sl-dock-cover { width: 40px; height: 40px; flex: none; border-radius: 12px; overflow: hidden; display: grid; place-items: center;
+  color: var(--d-sky); background: color-mix(in srgb, currentColor 9%, transparent);
+  box-shadow: 0 8px 18px -10px rgba(20, 60, 140, .6), inset 0 0 0 1px var(--d-line); }
+.sl-dock-cover img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
+.sl-dock-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.sl-dock-title { font-size: 13.5px; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+.sl-dock-sub { font-size: 11.5px; color: var(--d-ink-2); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-dock-ctls { flex: none; display: flex; align-items: center; gap: 1px; }
+.sl-dock-btn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--d-ink);
+  transition: background .2s, transform .2s var(--ease); }
+.sl-dock-btn:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.sl-dock-btn:active { transform: scale(.92); }
+.sl-dock-play { width: 38px; height: 38px; color: #fff; background: linear-gradient(145deg, #4a9bff, #2f63c9);
+  box-shadow: 0 8px 18px -8px rgba(40, 100, 210, .75); }
+.sl-dock-play:hover { background: linear-gradient(145deg, #5aa7ff, #3770d6); }
+.sl-dock-open { display: inline-flex; align-items: center; gap: 3px; width: auto; height: 30px; padding: 0 8px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  color: var(--d-ink-2); transition: background .2s, color .2s; }
+.sl-dock-open:hover { background: color-mix(in srgb, currentColor 9%, transparent); color: var(--d-ink); }
+.sl-dock-collapse { color: var(--d-ink-2); }
+.sl-dock-progress { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; border-radius: 99px; overflow: hidden;
+  background: color-mix(in srgb, currentColor 12%, transparent); pointer-events: none; }
+.sl-dock-progress i { display: block; height: 100%; width: var(--p, 0%); border-radius: 99px; background: linear-gradient(90deg, var(--d-sky), #79c6ff); transition: width .25s linear; }
+
+/* 收起后的小圆片：封面 + 播放时的一颗小亮点；能拖，点一下展开 */
+.sl-dock-mini, .sl-dock-mini * { box-sizing: border-box; }
+.sl-dock-mini { width: 48px; height: 48px; padding: 4px; border-radius: 50%; border: 0; cursor: grab; touch-action: none;
+  display: grid; place-items: center; -webkit-appearance: none; appearance: none; }
+.sl-dock-mini:active { cursor: grabbing; }
+.sl-dock-mini-cover { width: 100%; height: 100%; border-radius: 50%; box-shadow: none; }
+.sl-dock-mini-dot { position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--d-sky);
+  box-shadow: 0 0 0 2px var(--d-bg); animation: sl-dock-pulse 1.6s ease-in-out infinite; }
+@keyframes sl-dock-pulse { 0%, 100% { transform: scale(.8); opacity: .72; } 50% { transform: scale(1.15); opacity: 1; } }
+@media (max-width: 480px) {
+  .sl-dock, .sl-dock-mini { right: 10px; }
+  .sl-dock-open span { display: none; }
+  .sl-dock { gap: 4px; }
+  .sl-dock-btn { width: 32px; height: 32px; }
+  .sl-dock-grip { width: 14px; }
 }
 
 /* 对话里唱歌工具的卡片：跟着 DSH 的字色走，只用透明度分层 */

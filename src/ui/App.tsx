@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from './api';
 import { getEngine } from './engine';
-import { LearnPill, Toast } from './Learning';
+import { LearnPill } from './Learning';
 import { Library } from './Library';
 import { StudioPanel } from './Studio';
 import { Editor } from './Editor';
@@ -68,13 +68,26 @@ export function App() {
   useEffect(() => { if (studioAsk) setStudioOpen(true); }, [studioAsk]);
   const spec = useScene(theme);
 
-  useEffect(() => { void engine.refresh(); engine.startJobs(); }, [engine]);
+  useEffect(() => { engine.startJobs(); }, [engine]);
+  // 面板挂载 = 人在「唱歌」页面；离开后由全局迷你播放条（shell.overlay）接手暂停键
+  useEffect(() => {
+    engine.setPanelOpen(true);
+    return () => engine.setPanelOpen(false);
+  }, [engine]);
+  useEffect(() => {
+    if (view !== 'library') return;
+    const refresh = () => { void engine.refresh(); };
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [engine, view]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
-      if (!document.querySelector('.sl-root') || document.querySelector('.sl-editor')) return;
+      if (e.defaultPrevented || el?.closest('input, textarea, select, [role="slider"]') || el?.isContentEditable) return;
+      if (!document.querySelector('.sl-root') || document.querySelector('.sl-editor, .sl-lyric-dialog, .sl-display-dialog')) return;
+      if (e.code === 'Space' && el?.closest('button')) return;
       if (e.code === 'Space') { e.preventDefault(); engine.toggle(); }
       else if (e.code === 'ArrowRight' && view === 'now') engine.seek(engine.time + 5);
       else if (e.code === 'ArrowLeft' && view === 'now') engine.seek(engine.time - 5);
@@ -90,17 +103,16 @@ export function App() {
     <div className={`sl-root sl-view-${view} sl-theme-${theme}`}>
       <div className="sl-libbg" aria-hidden style={bg ? { backgroundImage: `url(${bg})` } : undefined} />
       <div className="sl-views">
-        <div className="sl-pane sl-pane-lib" aria-hidden={view !== 'library'}>
+        <div className="sl-pane sl-pane-lib" aria-hidden={view !== 'library'} ref={(el) => { el?.toggleAttribute('inert', view !== 'library'); }}>
           <Library onOpenNow={() => setView('now')} heroImage={spec ? api.assetUrl(spec.image) : null} />
         </div>
-        <div className="sl-pane sl-pane-now" aria-hidden={view !== 'now'}>
-          <NowPlaying spec={spec} onBack={() => setView('library')} theme={pref} onTheme={cycleTheme} />
+        <div className="sl-pane sl-pane-now" aria-hidden={view !== 'now'} ref={(el) => { el?.toggleAttribute('inert', view !== 'now'); }}>
+          <NowPlaying active={view === 'now'} spec={spec} onBack={() => setView('library')} theme={pref} onTheme={cycleTheme} />
         </div>
       </div>
       <div className="sl-overlay">
         <LearnPill />
       </div>
-      <Toast />
       <StudioPanel open={studioOpen} onClose={() => setStudioOpen(false)} />
       {editing ? <Editor key={editing} id={editing} onClose={() => engine.openEditor(null)} /> : null}
     </div>
